@@ -1,6 +1,6 @@
 // Sube APP_VERSION al cambiar cualquier archivo cacheado o los datos de pagos.
 // Debe coincidir con el ?v= de index.html.
-const APP_VERSION = "2026.8";
+const APP_VERSION = "2026.9";
 const CACHE_NAME = "pagos-" + APP_VERSION;
 
 // Datos y lógica compartida (PAGOS, avisosPendientes, textoAviso, guardarSuscripcion...).
@@ -27,7 +27,7 @@ self.addEventListener("install", event => {
   event.waitUntil(
     caches.open(CACHE_NAME).then(cache =>
       Promise.all(ASSETS_TO_CACHE.map(url =>
-        cache.add(url).catch(() => null)
+        cache.add(new Request(url, { cache: "reload" })).catch(() => null)
       ))
     )
   );
@@ -47,7 +47,7 @@ self.addEventListener("activate", event => {
 
 // Estrategia:
 //  - Navegación (abrir la app): red primero; si falla, index.html de caché.
-//  - Resto de GET del mismo origen: caché primero (ignorando ?v=), refresco detrás.
+//  - Resto de GET del mismo origen: red primero; sin conexión, caché (ignorando ?v=).
 // Nunca se resuelve a undefined -> nunca pantalla en blanco.
 self.addEventListener("fetch", event => {
   const req = event.request;
@@ -69,17 +69,18 @@ self.addEventListener("fetch", event => {
 
   if (new URL(req.url).origin !== self.location.origin) return;
 
+  // Red primero (siempre datos frescos); si no hay conexión, caché.
   event.respondWith(
-    caches.match(req, { ignoreSearch: true }).then(cached => {
-      const fromNet = fetch(req).then(res => {
-        if (res && res.status === 200) {
-          const clone = res.clone();
-          caches.open(CACHE_NAME).then(c => c.put(req, clone));
-        }
-        return res;
-      }).catch(() => cached);
-      return cached || fromNet;
-    })
+    fetch(req, { cache: "no-cache" }).then(res => {
+      if (res && res.status === 200) {
+        const clone = res.clone();
+        caches.open(CACHE_NAME).then(c => c.put(req, clone));
+      }
+      return res;
+    }).catch(() =>
+      caches.match(req, { ignoreSearch: true })
+        .then(r => r || new Response("", { status: 504 }))
+    )
   );
 });
 
