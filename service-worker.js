@@ -1,6 +1,6 @@
 // Sube APP_VERSION al cambiar cualquier archivo cacheado o los datos de pagos.
 // Debe coincidir con el ?v= de index.html.
-const APP_VERSION = "2026.7";
+const APP_VERSION = "2026.8";
 const CACHE_NAME = "pagos-" + APP_VERSION;
 
 // Datos y lógica compartida (PAGOS, avisosPendientes, textoAviso, guardarSuscripcion...).
@@ -113,7 +113,7 @@ self.addEventListener("message", event => {
 // Push real: lo envía el cron de GitHub Actions (scripts/enviar-recordatorios.js).
 self.addEventListener("push", event => {
   let payload = {
-    title: "Calendario de Pagos 2026",
+    title: "Calendario de Pagos 2026-2027",
     body: "Tienes un pago próximo.",
     tag: "pago",
     url: "./",

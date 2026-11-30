@@ -26,7 +26,7 @@ function renderizarPagos() {
     if (proximos.length === 0) {
         var vacio = document.createElement("p");
         vacio.className = "vacio";
-        vacio.textContent = "No hay pagos pendientes en el calendario 2026. 🎉";
+        vacio.textContent = "No hay pagos pendientes en el calendario 2026-2027. 🎉";
         cont.appendChild(vacio);
         return;
     }
@@ -48,7 +48,7 @@ function renderizarPagos() {
         h3.textContent = p.nombre;
 
         var fecha = document.createElement("p");
-        fecha.textContent = "📅 " + p.obj.getDate() + " de " + MESES[p.obj.getMonth()] + ", 2026";
+        fecha.textContent = "📅 " + p.obj.getDate() + " de " + MESES[p.obj.getMonth()] + ", " + p.obj.getFullYear();
 
         info.appendChild(h3);
         info.appendChild(fecha);
